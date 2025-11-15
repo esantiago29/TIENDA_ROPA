@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eliminar Producto</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+    <style>
+        body { background-color: #f0f8ff; }
+        main.container {
+            max-width: 800px;
+            margin-top: 1rem;
+        }
+        /* La sección de detalles estará oculta al inicio */
+        #producto-detalles-container {
+            display: none;
+            margin-top: 2rem;
+            border-top: 2px solid var(--pico-muted-border-color);
+            padding-top: 2rem;
+        }
+        /* Estilos para los mensajes de feedback */
+        #feedback-message {
+            display: none;
+            padding: 1rem; margin: 1rem 0;
+            border-radius: 8px; font-weight: 500;
+        }
+        #feedback-message.success {
+            display: block; background-color: #d1e7dd; color: #0f5132; border: 1px solid #badbcc;
+        }
+        #feedback-message.error {
+            display: block; background-color: #f8d7da; color: #58151c; border: 1px solid #f5c2c7;
+        }
+        /* Estilo para el botón de eliminar */
+        #btn-eliminar {
+            background-color: var(--pico-color-critical);
+            color: black;
+        }
+        /* Estilo para mostrar los atributos del producto */
+        #producto-info {
+            background: var(--pico-card-background-color);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+        }
+        #producto-info p { margin: 0.5rem 0; }
+    </style>
+</head>
+<body>
+    <main class="container">
+        <a href="/admin.html" role="button" class="contrast outline" style="margin-bottom: 1rem;">
+            ← Volver al Dashboard
+        </a>
+
+        <section id="buscar-producto">
+            <h2>Eliminar Producto</h2>
+            <p>Ingresa el ID del producto que deseas eliminar (desactivar).</p>
+            <form id="form-buscar">
+                <label for="id_producto_buscar">
+                    ID del Producto:
+                    <input type="number" id="id_producto_buscar" name="id_producto_buscar" required>
+                </label>
+                <button type="submit" id="btn-buscar">Buscar Producto</button>
+            </form>
+        </section>
+
+        <p id="feedback-message"></p>
+
+        <section id="producto-detalles-container">
+            <h3>Detalles del Producto a Eliminar</h3>
+            
+            <article id="producto-info">
+                </article>
+            
+            <button id="btn-eliminar">Eliminar Producto</button>
+        </section>
+    </main>
+
+    <script>
+        // --- 0. GUARDIA DE SEGURIDAD ---
+        const usuario = sessionStorage.getItem('usuario');
+        const rol = sessionStorage.getItem('rol');
+        if (!usuario || rol !== 'admin') {
+            alert('Acceso denegado.');
+            window.location.href = '/index.html'; 
+        }
+
+        // --- 1. REFERENCIAS ---
+        const API_URL = '/api/productos';
+        
+        const formBuscar = document.getElementById('form-buscar');
+        const inputBuscar = document.getElementById('id_producto_buscar');
+        
+        const feedback = document.getElementById('feedback-message');
+        
+        const detallesContainer = document.getElementById('producto-detalles-container');
+        const productoInfo = document.getElementById('producto-info');
+        const btnEliminar = document.getElementById('btn-eliminar');
+        
+        let productoEncontrado = null; // Para guardar el producto a eliminar
+
+        // --- 2. LÓGICA DE BÚSQUEDA ---
+        formBuscar.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = inputBuscar.value;
+            if (!id) return;
+
+            // Limpiar estado
+            feedback.className = '';
+            feedback.textContent = '';
+            detallesContainer.style.display = 'none';
+            productoEncontrado = null;
+
+            try {
+                // (R)EAD - Hacemos un GET a la API con el ID
+                const response = await fetch(`${API_URL}?id=${id}`);
+                
+                if (!response.ok) {
+                    throw new Error('Producto no encontrado');
+                }
+                
+                const producto = await response.json();
+                
+                if (producto) {
+                    // ¡Producto encontrado! Mostramos sus atributos
+                    productoInfo.innerHTML = `
+                        <p><strong>ID Producto:</strong> ${producto.id_producto}</p>
+                        <p><strong>Nombre:</strong> ${producto.nombre}</p>
+                        <p><strong>Precio Costo:</strong> $${producto.precio_costo}</p>
+                        <p><strong>Precio Venta:</strong> $${producto.precio_venta}</p>
+                        <p><strong>Stock:</strong> ${producto.stock}</p>
+                        <p><strong>Stock Mínimo:</strong> ${producto.stock_minimo}</p>
+                        <p><strong>ID Categoría:</strong> ${producto.id_categoria}</p>
+                        <p><strong>ID Material:</strong> ${producto.id_material}</p>
+                        <p><strong>ID Color:</strong> ${producto.id_color}</p>
+                    `;
+                    
+                    // Guardamos el producto y mostramos la sección
+                    productoEncontrado = producto;
+                    detallesContainer.style.display = 'block';
+                    feedback.textContent = `Producto ID ${id} encontrado. Verifica los datos antes de eliminar.`;
+                    feedback.className = 'success';
+                } else {
+                    feedback.textContent = `No se encontró ningún producto con el ID ${id}.`;
+                    feedback.className = 'error';
+                }
+            } catch (error) {
+                console.error('Error al buscar producto:', error);
+                feedback.textContent = `Error al buscar producto con ID ${id}.`;
+                feedback.className = 'error';
+            }
+        });
+
+        // --- 3. LÓGICA DE ELIMINACIÓN ---
+        btnEliminar.addEventListener('click', async () => {
+            if (!productoEncontrado) return;
+
+            // ¡Mensaje de confirmación solicitado!
+            const confirmacion = window.confirm(
+                `¿Estás seguro de que quieres eliminar (desactivar) el producto:\n\n` +
+                `ID: ${productoEncontrado.id_producto}\n` +
+                `Nombre: ${productoEncontrado.nombre}\n\n` +
+                `Esta acción es un "eliminado lógico" (se pondrá como 'inactivo').`
+            );
+
+            if (confirmacion) {
+                try {
+                    // (D)ELETE - Enviamos la petición DELETE
+                    const response = await fetch(API_URL, {
+                        method: 'DELETE',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ id_producto: productoEncontrado.id_producto })
+                    });
+                    
+                    if (response.ok) {
+                        feedback.textContent = `¡Producto ID ${productoEncontrado.id_producto} desactivado exitosamente!`;
+                        feedback.className = 'success';
+                        
+                        // Limpiar y resetear la página
+                        detallesContainer.style.display = 'none';
+                        formBuscar.reset();
+                        productoEncontrado = null;
+                    } else {
+                        const errorData = await response.json();
+                        feedback.textContent = `Error al eliminar: ${errorData.error}`;
+                        feedback.className = 'error';
+                    }
+                } catch (error) {
+                    console.error('Error de red al eliminar:', error);
+                    feedback.textContent = 'Error de conexión. No se pudo eliminar.';
+                    feedback.className = 'error';
+                }
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agregar Producto</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+    <style>
+        body { 
+            background-color: #f0f8ff; 
+        }
+        main.container {
+            max-width: 800px; /* Limita el ancho del formulario para que sea legible */
+        }
+        
+        /* --- ESTILOS PARA LOS MENSAJES DE FEEDBACK --- */
+        #feedback-message {
+            display: none; /* Oculto por defecto */
+            padding: 1rem;
+            margin-top: 1rem;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+        #feedback-message.success {
+            display: block;
+            background-color: #d1e7dd; /* Un verde claro */
+            color: #0f5132; /* Un verde oscuro */
+            border: 1px solid #badbcc;
+        }
+        #feedback-message.error {
+            display: block;
+            background-color: #f8d7da; /* Un rojo claro */
+            color: #58151c; /* Un rojo oscuro */
+            border: 1px solid #f5c2c7;
+        }
+    </style>
+</head>
+<body>
+    <main class="container">
+        <a href="/admin.html" role="button" class="contrast outline" style="margin-top: 1rem;">
+            ← Volver al Dashboard
+        </a>
+        
+        <section id="formulario">
+            <h2 style="margin-top: 1rem;">Agregar Nuevo Producto</h2>
+            <form id="form-producto">
+                <div class="grid">
+                    <label for="nombre">
+                        Nombre del Producto:
+                        <input type="text" id="nombre" name="nombre" required>
+                    </label>
+                    <label for="id_categoria">
+                        ID Categoría:
+                        <input type="number" id="id_categoria" name="id_categoria">
+                    </label>
+                </div>
+
+                <div class="grid">
+                    <label for="id_material">
+                        ID Material:
+                        <input type="number" id="id_material" name="id_material">
+                    </label>
+                    <label for="id_color">
+                        ID Color:
+                        <input type="number" id="id_color" name="id_color">
+                    </label>
+                </div>
+                
+                <div class="grid">
+                    <label for="precio_costo">
+                        Precio Costo:
+                        <input type="number" id="precio_costo" name="precio_costo" step="0.01" required>
+                    </label>
+                    <label for="precio_venta">
+                        Precio Venta:
+                        <input type="number" id="precio_venta" name="precio_venta" step="0.01" required>
+                    </label>
+                </div>
+
+                <div class="grid">
+                    <label for="stock">
+                        Existencias (Stock):
+                        <input type="number" id="stock" name="stock" required>
+                    </label>
+                    <label for="stock_minimo">
+                        Stock Mínimo:
+                        <input type="number" id="stock_minimo" name="stock_minimo">
+                    </label>
+                </div>
+                
+                <button type="submit" id="btn-submit">Guardar Producto</button>
+            </form>
+
+            <p id="feedback-message"></p>
+        </section>
+    </main>
+
+    <script>
+        // --- 0. EL "GUARDIA" DE SEGURIDAD ---
+        const usuario = sessionStorage.getItem('usuario');
+        const rol = sessionStorage.getItem('rol');
+        if (!usuario || rol !== 'admin') {
+            alert('Acceso denegado.');
+            window.location.href = '/index.html'; 
+        }
+
+        // --- 1. REFERENCIAS DEL FORMULARIO ---
+        const API_URL = '/api/productos';
+        const formProducto = document.getElementById('form-producto');
+        const feedbackMessage = document.getElementById('feedback-message'); // Referencia al párrafo de feedback
+        
+        // --- 2. LÓGICA DE (C)REATE CON FEEDBACK ---
+        formProducto.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            // Ocultar mensajes anteriores
+            feedbackMessage.textContent = '';
+            feedbackMessage.className = '';
+
+            const formData = new FormData(formProducto);
+            
+            // Convertimos el FormData a un objeto
+            const dataProducto = {};
+            formData.forEach((value, key) => {
+                // Convertir números vacíos a 'null' para que la BD los acepte
+                if (['id_categoria', 'id_material', 'id_color', 'stock_minimo'].includes(key) && value === '') {
+                    dataProducto[key] = null;
+                } else if (value !== '') {
+                    dataProducto[key] = value;
+                }
+            });
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(dataProducto)
+                });
+                
+                if (response.ok) {
+                    formProducto.reset();
+                    // Mostrar mensaje de ÉXITO
+                    feedbackMessage.textContent = '¡Operación realizada! Producto creado exitosamente.';
+                    feedbackMessage.className = 'success';
+                } else {
+                    const errorData = await response.json();
+                    // Mostrar mensaje de ERROR
+                    feedbackMessage.textContent = `Operación incorrecta. Error: ${errorData.error || 'Verifique los datos.'}`;
+                    feedbackMessage.className = 'error';
+                }
+            } catch (error) {
+                // Mostrar mensaje de ERROR DE RED
+                console.error('Error de red:', error);
+                feedbackMessage.textContent = 'Operación incorrecta. No se pudo conectar a la API.';
+                feedbackMessage.className = 'error';
+            }
+        });
+    </script>
+</body>
+</html>

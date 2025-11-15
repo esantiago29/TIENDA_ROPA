@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar Sesión - Admin Textil</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+<head>
+    <style>
+        body {
+            display: grid;
+            place-items: center;
+            min-height: 90vh;
+            background-color: #c8e5ff; /* <-- Color azul claro */
+        }
+        article {
+            width: 100%;
+            max-width: 450px;
+        }
+        #error-msg {
+            color: var(--pico-color-critical);
+            display: none; /* Oculto por defecto */
+        }
+    </style>
+</head>
+</head>
+<body>
+    <main class="container">
+        <article>
+            <h1 style="text-align: center;">Acceso al Sistema</h1>
+            
+            <form id="form-login">
+                <label for="usuario">Usuario:</label>
+                <input type="text" id="usuario" name="usuario" required>
+
+                <label for="contrasena">Contraseña:</label>
+                <input type="password" id="contrasena" name="contrasena" required>
+
+                <p id="error-msg">Error: Credenciales inválidas.</p>
+
+                <button type="submit" id="btn-submit">Ingresar</button>
+            </form>
+        </article>
+    </main>
+
+    <script>
+        // --- LÓGICA DEL LOGIN ---
+        const formLogin = document.getElementById('form-login');
+        const inputUsuario = document.getElementById('usuario');
+        const inputContrasena = document.getElementById('contrasena');
+        const errorMsg = document.getElementById('error-msg');
+        const btnSubmit = document.getElementById('btn-submit');
+
+        formLogin.addEventListener('submit', async (e) => {
+            e.preventDefault(); // Evitar que la página se recargue
+            
+            // Deshabilitar botón para evitar clics dobles
+            btnSubmit.disabled = true;
+            btnSubmit.setAttribute('aria-busy', 'true');
+            errorMsg.style.display = 'none';
+
+            const dataLogin = {
+                usuario: inputUsuario.value,
+                contrasena: inputContrasena.value
+            };
+
+            try {
+                // 1. Llamamos al endpoint de Login que ya creamos
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(dataLogin)
+                });
+
+                // 2. Analizamos la respuesta
+// En: index.html (dentro del <script>)
+
+// ... (todo el código anterior al fetch) ...
+
+            if (response.ok) {
+                // ¡ÉXITO!
+                const data = await response.json();
+                
+                // 3. Guardamos el "carnet" del usuario
+                sessionStorage.setItem('usuario', data.usuario);
+                sessionStorage.setItem('rol', data.rol);
+
+                // --- 4. LÓGICA DE REDIRECCIÓN POR ROL ---
+                if (data.rol === 'admin') {
+                    // Si es admin, lo enviamos al Dashboard
+                    window.location.href = '/admin.html';
+                } else if (data.rol === 'bodega') {
+                    // Si es bodega, lo enviamos a una página simple de "agregar"
+                    window.location.href = '/bodega_agregar.html';
+                } else {
+                    // Otro rol (por si acaso)
+                    alert('Rol no reconocido. Contacte al administrador.');
+                }
+            
+            } else {
+// ... (el resto de tu lógica de error) ...
+            }   
+            } catch (error) {
+                console.error('Error de red:', error);
+                errorMsg.textContent = 'Error de conexión. Intente de nuevo.';
+                errorMsg.style.display = 'block';
+                btnSubmit.disabled = false;
+                btnSubmit.removeAttribute('aria-busy');
+            }
+        });
+    </script>
+</body>
+</html>

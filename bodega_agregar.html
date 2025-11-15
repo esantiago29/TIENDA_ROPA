@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Bodega</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+    <style>
+        body { background-color: #f0f8ff; }
+        #header-admin {
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        #btn-logout {
+            width: auto; background-color: var(--pico-color-secondary); color: black;
+        }
+        form { max-width: 600px; margin: 0 auto; }
+    </style>
+</head>
+<body>
+    <main class="container">
+        <div id="header-admin">
+            <hgroup>
+                <h1>Gestión de Bodega</h1>
+                <p>Usuario: <strong id="nombre-usuario"></strong></p>
+            </hgroup>
+            <button id="btn-logout">Cerrar Sesión</button>
+        </div>
+
+        <section id="formulario">
+            <h2 id="form-titulo">Agregar Nuevo Producto</h2>
+            <form id="form-producto">
+                <label for="nombre">Nombre del Producto:</label>
+                <input type="text" id="nombre" name="nombre" required>
+                
+                <label for="stock">Existencias (Stock):</label>
+                <input type="number" id="stock" name="stock" required>
+                
+                <label for="precio_costo">Precio Costo:</label>
+                <input type="number" id="precio_costo" name="precio_costo" step="0.01" required>
+
+                <label for="precio_venta">Precio Venta:</label>
+                <input type="number" id="precio_venta" name="precio_venta" step="0.01" required>
+                
+                <button type="submit" id="btn-submit">Guardar Producto</button>
+            </form>
+        </section>
+    </main>
+
+    <script>
+        // --- 0. EL "GUARDIA" DE SEGURIDAD ---
+        const usuario = sessionStorage.getItem('usuario');
+        const rol = sessionStorage.getItem('rol');
+
+        if (!usuario || rol !== 'bodega') { // Solo 'bodega' puede estar aquí
+            alert('Acceso denegado.');
+            window.location.href = '/index.html'; 
+        }
+        document.getElementById('nombre-usuario').textContent = usuario;
+
+        // --- 1. REFERENCIAS ---
+        const API_URL = '/api/productos';
+        const formProducto = document.getElementById('form-producto');
+        
+        // --- 2. LÓGICA DE (C)REATE ---
+        formProducto.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(formProducto);
+            const dataProducto = {
+                nombre: formData.get('nombre'),
+                precio_costo: parseFloat(formData.get('precio_costo')) || 0,
+                precio_venta: parseFloat(formData.get('precio_venta')) || 0,
+                stock: parseInt(formData.get('stock')) || 0
+                // Los campos de admin (stock_min, categoria, etc.) irán null
+            };
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(dataProducto)
+                });
+                if (response.ok) {
+                    formProducto.reset();
+                    alert('¡Producto creado exitosamente!');
+                } else {
+                    alert('Error al crear producto.');
+                }
+            } catch (error) {
+                console.error('Error de red:', error);
+            }
+        });
+
+        // --- 3. LÓGICA DE LOGOUT ---
+        document.getElementById('btn-logout').addEventListener('click', () => {
+            sessionStorage.clear();
+            window.location.href = '/index.html';
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Administrador</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+    <style>
+        body { background-color: #f0f8ff; }
+        /* Estilos del Header */
+        #header-admin {
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        #btn-logout {
+            width: auto; background-color: var(--pico-color-secondary); color: black;
+        }
+
+        /* --- Estilos para el Menú Acordeón --- */
+        
+        summary {
+            font-size: 1.1rem;
+            font-weight: 600;
+            padding: 1rem 1.5rem;
+            cursor: pointer;
+            background-color: var(--pico-card-background-color);
+            border: 1px solid var(--pico-card-border-color);
+            border-radius: 8px;
+            margin-top: 1rem;
+            list-style: none; /* Oculta el triángulo por defecto */
+        }
+        summary:hover {
+            background-color: var(--pico-muted-background-color);
+        }
+        
+        summary::before {
+            content: '► '; /* Flecha cerrada */
+            margin-right: 0.5rem;
+        }
+        details[open] summary::before {
+            content: '▼ '; /* Flecha abierta */
+        }
+
+        /* El contenedor de los 4 sub-botones */
+        .sub-menu {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            background: #ffffff;
+            padding: 1.5rem;
+            border: 1px solid var(--pico-card-border-color);
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+        }
+        .sub-menu a { text-decoration: none; }
+        .sub-menu button { width: 100%; margin: 0; }
+        
+        /* * --- ¡AQUÍ ESTÁ EL ARREGLO DE LOS BOTONES! ---
+         * Se añade 'color' para que el texto sea visible.
+        */
+        .sub-menu .btn-agregar { background-color: var(--pico-color-primary); color: black; }
+        .sub-menu .btn-mostrar { background-color: var(--pico-color-secondary); color: black; }
+        .sub-menu .btn-actualizar { background-color: var(--pico-color-contrast); color: black; } /* Contrast es claro, necesita texto negro */
+        .sub-menu .btn-eliminar { background-color: var(--pico-color-critical); color: black; }
+
+    </style>
+</head>
+<body>
+    <main class="container">
+        <div id="header-admin">
+            <hgroup>
+                <h1>Dashboard Principal</h1>
+                <p>Usuario: <strong id="nombre-usuario"></strong> (Administrador)</p>
+            </hgroup>
+            <button id="btn-logout">Cerrar Sesión</button>
+        </div>
+
+        <h2 style="margin-top: 2rem;">Panel de Gestión</h2>
+
+        <details open> <summary>Gestión de Productos</summary>
+            <div class="sub-menu">
+                <a href="page_productos_agregar.html"><button class="btn-agregar">Agregar</button></a>
+                <a href="page_mostrar_productos.html"><button class="btn-mostrar">Mostrar Registros</button></a>
+                <a href="page_actualizar_producto.html"><button class="btn-actualizar">Actualizar</button></a>
+                <a href="page_eliminar_productos.html"><button class="btn-eliminar">Eliminar</button></a>
+            </div>
+        </details>
+
+        <details>
+            <summary>Gestión de Usuarios</summary>
+            <div class="sub-menu">
+                <a href="page_usuarios_agregar.html"><button class="btn-agregar">Agregar</button></a>
+                <a href="page_usuarios_listado.html"><button class="btn-mostrar">Mostrar Registros</button></a>
+                <a href="page_usuarios_listado.html"><button class="btn-actualizar">Actualizar</button></a>
+                <a href="page_usuarios_listado.html"><button class="btn-eliminar">Eliminar</button></a>
+            </div>
+        </details>
+        
+        <details>
+            <summary>Gestión de Colores</summary>
+            <div class="sub-menu">
+                <a href="page_colores_agregar.html"><button class="btn-agregar">Agregar</button></a>
+                <a href="page_colores_listado.html"><button class="btn-mostrar">Mostrar Registros</button></a>
+            </div>
+        </details>
+        
+        <details>
+            <summary>Gestión de Categorías</summary>
+            <div class="sub-menu">
+                <a href="page_categorias_agregar.html"><button class="btn-agregar">Agregar</button></a>
+                <a href="page_categorias_listado.html"><button class="btn-mostrar">Mostrar Registros</button></a>
+            </div>
+        </details>
+        
+        <details>
+            <summary>Gestión de Clientes</summary>
+            <div class="sub-menu">
+                <a href="page_clientes_agregar.html"><button class="btn-agregar">Agregar</button></a>
+                <a href="page_clientes_listado.html"><button class="btn-mostrar">Mostrar Registros</button></a>
+                <a href="page_clientes_listado.html"><button class="btn-actualizar">Actualizar</button></a>
+            </div>
+        </details>
+        
+        <details>
+            <summary>Gestión de Tiendas</summary>
+            <div class="sub-menu">
+                <a href="page_tiendas_agregar.html"><button class="btn-agregar">Agregar</button></a>
+                <a href="page_tiendas_listado.html"><button class="btn-mostrar">Mostrar Registros</button></a>
+                <a href="page_tiendas_listado.html"><button class="btn-actualizar">Actualizar</button></a>
+            </div>
+        </details>
+        
+        <details>
+            <summary>Gestión de Proveedores</summary>
+            <div class="sub-menu">
+                <a href="page_proveedores_agregar.html"><button class="btn-agregar">Agregar</button></a>
+                <a href="page_proveedores_listado.html"><button class="btn-mostrar">Mostrar Registros</button></a>
+                <a href="page_proveedores_listado.html"><button class="btn-actualizar">Actualizar</button></a>
+            </div>
+        </details>
+
+    </main>
+
+    <script>
+        // --- 0. EL "GUARDIA" DE SEGURIDAD ---
+        const usuario = sessionStorage.getItem('usuario');
+        const rol = sessionStorage.getItem('rol');
+
+        if (!usuario || rol !== 'admin') { // Solo 'admin' puede ver el Dashboard
+            alert('Acceso denegado. No tiene permisos de administrador.');
+            window.location.href = '/index.html'; 
+        }
+        document.getElementById('nombre-usuario').textContent = usuario;
+
+        // --- 1. LÓGICA DE LOGOUT ---
+        document.getElementById('btn-logout').addEventListener('click', () => {
+            sessionStorage.clear();
+            window.location.href = '/index.html';
+        });
+    </script>
+</body>
+</html>

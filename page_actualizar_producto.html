@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Actualizar Producto</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+    <style>
+        body { background-color: #f0f8ff; }
+        main.container {
+            max-width: 800px;
+            margin-top: 1rem;
+        }
+        /* El formulario de actualización estará oculto al inicio */
+        #form-actualizar-container {
+            display: none;
+            margin-top: 2rem;
+            border-top: 2px solid var(--pico-muted-border-color);
+            padding-top: 2rem;
+        }
+        /* Estilos para los mensajes de feedback */
+        #feedback-message {
+            display: none;
+            padding: 1rem; margin: 1rem 0;
+            border-radius: 8px; font-weight: 500;
+        }
+        #feedback-message.success {
+            display: block; background-color: #d1e7dd; color: #0f5132; border: 1px solid #badbcc;
+        }
+        #feedback-message.error {
+            display: block; background-color: #f8d7da; color: #58151c; border: 1px solid #f5c2c7;
+        }
+    </style>
+</head>
+<body>
+    <main class="container">
+        <a href="/admin.html" role="button" class="contrast outline" style="margin-bottom: 1rem;">
+            ← Volver al Dashboard
+        </a>
+
+        <section id="buscar-producto">
+            <h2>Actualizar Producto</h2>
+            <p>Ingresa el ID del producto que deseas actualizar.</p>
+            <form id="form-buscar">
+                <label for="id_producto_buscar">
+                    ID del Producto:
+                    <input type="number" id="id_producto_buscar" name="id_producto_buscar" required>
+                </label>
+                <button type="submit" id="btn-buscar">Buscar Producto</button>
+            </form>
+        </section>
+
+        <p id="feedback-message"></p>
+
+        <section id="form-actualizar-container">
+            <h3>Datos del Producto</h3>
+            <form id="form-actualizar">
+                <label for="id_producto">
+                    ID Producto (No editable):
+                    <input type="number" id="id_producto" name="id_producto" readonly>
+                </label>
+                
+                <div class="grid">
+                    <label for="nombre">
+                        Nombre:
+                        <input type="text" id="nombre" name="nombre" required>
+                    </label>
+                    <label for="id_categoria">
+                        ID Categoría:
+                        <input type="number" id="id_categoria" name="id_categoria">
+                    </label>
+                </div>
+                <div class="grid">
+                    <label for="id_material">
+                        ID Material:
+                        <input type="number" id="id_material" name="id_material">
+                    </label>
+                    <label for="id_color">
+                        ID Color:
+                        <input type="number" id="id_color" name="id_color">
+                    </label>
+                </div>
+                <div class="grid">
+                    <label for="precio_costo">
+                        Precio Costo:
+                        <input type="number" id="precio_costo" name="precio_costo" step="0.01" required>
+                    </label>
+                    <label for="precio_venta">
+                        Precio Venta:
+                        <input type="number" id="precio_venta" name="precio_venta" step="0.01" required>
+                    </label>
+                </div>
+                <div class="grid">
+                    <label for="stock">
+                        Existencias (Stock):
+                        <input type="number" id="stock" name="stock" required>
+                    </label>
+                    <label for="stock_minimo">
+                        Stock Mínimo:
+                        <input type="number" id="stock_minimo" name="stock_minimo">
+                    </label>
+                </div>
+                
+                <button type="submit" id="btn-actualizar">Actualizar Producto</button>
+            </form>
+        </section>
+    </main>
+
+    <script>
+        // --- 0. GUARDIA DE SEGURIDAD ---
+        const usuario = sessionStorage.getItem('usuario');
+        const rol = sessionStorage.getItem('rol');
+        if (!usuario || rol !== 'admin') {
+            alert('Acceso denegado.');
+            window.location.href = '/index.html'; 
+        }
+
+        // --- 1. REFERENCIAS ---
+        const API_URL = '/api/productos';
+        
+        const formBuscar = document.getElementById('form-buscar');
+        const inputBuscar = document.getElementById('id_producto_buscar');
+        
+        const feedback = document.getElementById('feedback-message');
+        
+        const formActualizarContainer = document.getElementById('form-actualizar-container');
+        const formActualizar = document.getElementById('form-actualizar');
+        
+        // Referencias a todos los campos del formulario de actualización
+        const inputId = document.getElementById('id_producto');
+        const inputNombre = document.getElementById('nombre');
+        const inputCategoria = document.getElementById('id_categoria');
+        const inputMaterial = document.getElementById('id_material');
+        const inputColor = document.getElementById('id_color');
+        const inputCosto = document.getElementById('precio_costo');
+        const inputVenta = document.getElementById('precio_venta');
+        const inputStock = document.getElementById('stock');
+        const inputStockMin = document.getElementById('stock_minimo');
+
+        // --- 2. LÓGICA DE BÚSQUEDA ---
+        formBuscar.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = inputBuscar.value;
+            if (!id) return;
+
+            // Limpiar feedback
+            feedback.className = '';
+            feedback.textContent = '';
+            formActualizarContainer.style.display = 'none'; // Ocultar formulario
+
+            try {
+                // (R)EAD - Hacemos un GET a la API con el ID
+                const response = await fetch(`${API_URL}?id=${id}`);
+                
+                if (!response.ok) {
+                    throw new Error('Producto no encontrado');
+                }
+                
+                const producto = await response.json();
+                
+                if (producto) {
+                    // ¡Producto encontrado! Rellenamos el formulario
+                    inputId.value = producto.id_producto;
+                    inputNombre.value = producto.nombre;
+                    inputCategoria.value = producto.id_categoria;
+                    inputMaterial.value = producto.id_material;
+                    inputColor.value = producto.id_color;
+                    inputCosto.value = producto.precio_costo;
+                    inputVenta.value = producto.precio_venta;
+                    inputStock.value = producto.stock;
+                    inputStockMin.value = producto.stock_minimo;
+                    
+                    // Mostramos el formulario de actualización
+                    formActualizarContainer.style.display = 'block';
+                    feedback.textContent = `Mostrando datos del producto ID ${id}.`;
+                    feedback.className = 'success';
+                } else {
+                    feedback.textContent = `No se encontró ningún producto con el ID ${id}.`;
+                    feedback.className = 'error';
+                }
+            } catch (error) {
+                console.error('Error al buscar producto:', error);
+                feedback.textContent = `Error al buscar producto con ID ${id}.`;
+                feedback.className = 'error';
+            }
+        });
+
+        // --- 3. LÓGICA DE ACTUALIZACIÓN ---
+        formActualizar.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            // Creamos el objeto con los datos del formulario
+            const dataProducto = {
+                id_producto: parseInt(inputId.value),
+                nombre: inputNombre.value,
+                id_categoria: inputCategoria.value ? parseInt(inputCategoria.value) : null,
+                id_material: inputMaterial.value ? parseInt(inputMaterial.value) : null,
+                id_color: inputColor.value ? parseInt(inputColor.value) : null,
+                precio_costo: parseFloat(inputCosto.value),
+                precio_venta: parseFloat(inputVenta.value),
+                stock: parseInt(inputStock.value),
+                stock_minimo: inputStockMin.value ? parseInt(inputStockMin.value) : null
+            };
+
+            try {
+                // (U)PDATE - Enviamos la petición PUT
+                const response = await fetch(API_URL, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(dataProducto)
+                });
+                
+                if (response.ok) {
+                    feedback.textContent = `¡Producto ID ${dataProducto.id_producto} actualizado exitosamente!`;
+                    feedback.className = 'success';
+                    // Ocultamos el formulario para forzar una nueva búsqueda
+                    formActualizarContainer.style.display = 'none';
+                    formBuscar.reset();
+                } else {
+                    const errorData = await response.json();
+                    feedback.textContent = `Error al actualizar: ${errorData.error}`;
+                    feedback.className = 'error';
+                }
+            } catch (error) {
+                console.error('Error de red al actualizar:', error);
+                feedback.textContent = 'Error de conexión. No se pudo actualizar.';
+                feedback.className = 'error';
+            }
+        });
+    </script>
+</body>
+</html>

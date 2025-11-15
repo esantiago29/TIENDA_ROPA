@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mostrar Todos los Productos</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+    <style>
+        body { 
+            background-color: #f0f8ff; 
+        }
+        main.container {
+            margin-top: 1rem;
+        }
+        /* * Ya no necesitamos los estilos para los botones, 
+         * así que podemos borrar esas reglas.
+        */
+    </style>
+</head>
+<body>
+    <main class="container">
+        <a href="/admin.html" role="button" class="contrast outline" style="margin-bottom: 1rem;">
+            ← Volver al Dashboard
+        </a>
+        
+        <section id="listado">
+            <h2>Listado de Todos los Productos</h2>
+            <div style="overflow-x: auto;"> <table id="tabla-productos">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Costo</th>
+                            <th>Venta</th>
+                            <th>Existencias</th>
+                            <th>Stock Mín.</th>
+                            <th>Categoría</th>
+                            <th>Material</th>
+                            <th>Color</th>
+                            </tr>
+                    </thead>
+                    <tbody>
+                        </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // --- 0. EL "GUARDIA" DE SEGURIDAD ---
+        const usuario = sessionStorage.getItem('usuario');
+        const rol = sessionStorage.getItem('rol');
+        if (!usuario || rol !== 'admin') {
+            alert('Acceso denegado. No tiene permisos de administrador.');
+            window.location.href = '/index.html'; 
+        }
+
+        // --- 1. REFERENCIAS ---
+        const API_URL = '/api/productos';
+        const tablaBody = document.querySelector('#tabla-productos tbody');
+        
+        // --- 2. LÓGICA (R)EAD ---
+
+        // (R)EAD - Cargar productos
+        async function cargarProductos() {
+            try {
+                const response = await fetch(API_URL);
+                const productos = await response.json();
+                tablaBody.innerHTML = ''; // Limpiar la tabla antes de llenar
+
+                if (productos.length === 0) {
+                    // Ajustado el colspan a 9 (porque quitamos 1 columna)
+                    tablaBody.innerHTML = '<tr><td colspan="9">No hay productos registrados.</td></tr>';
+                    return;
+                }
+
+                productos.forEach(p => {
+                    // --- MODIFICACIÓN AQUÍ ---
+                    // Se eliminó la celda (<td>) de acciones y los botones
+                    const fila = `
+                        <tr>
+                            <td>${p.id_producto}</td>
+                            <td>${p.nombre || 'N/A'}</td>
+                            <td>$${p.precio_costo || 0}</td>
+                            <td>$${p.precio_venta || 0}</td>
+                            <td>${p.stock || 0}</td>
+                            <td>${p.stock_minimo || 'N/A'}</td>
+                            <td>${p.id_categoria || 'N/A'}</td>
+                            <td>${p.id_material || 'N/A'}</td>
+                            <td>${p.id_color || 'N/A'}</td>
+                        </tr>
+                    `;
+                    tablaBody.innerHTML += fila;
+                });
+            } catch (error) {
+                console.error('Error al cargar productos:', error);
+                // Ajustado el colspan a 9
+                tablaBody.innerHTML = '<tr><td colspan="9">Error al cargar los datos.</td></tr>';
+            }
+        }
+
+        // --- FUNCIONES (D)ELETE y (U)PDATE ELIMINADAS ---
+        // Ya no se necesitan porque quitamos los botones.
+        
+        // --- 3. EJECUCIÓN INICIAL ---
+        // Carga los productos en cuanto la página esté lista
+        document.addEventListener('DOMContentLoaded', cargarProductos);
+    </script>
+</body>
+</html>
